@@ -1,0 +1,27 @@
+The evaluation patch to BFT-SMaRt 7c7cb7b00cf3f26f71203f272c211be30d666e4d
+(setup.sh applies it): zero crash faults, so that the quorums match ours --
+ServiceProxy.getReplyQuorum returns f+1, where the 2014 code returns
+ceil((n+f)/2)+1 in BFT mode (3 for n = 4, f = 1).
+
+ src/bftsmart/tom/ServiceProxy.java | 9 +++------
+ 1 file changed, 3 insertions(+), 6 deletions(-)
+
+diff --git a/src/bftsmart/tom/ServiceProxy.java b/src/bftsmart/tom/ServiceProxy.java
+index db242628..e7b3129c 100644
+--- a/src/bftsmart/tom/ServiceProxy.java
++++ b/src/bftsmart/tom/ServiceProxy.java
+@@ -343,11 +343,8 @@ public class ServiceProxy extends TOMSender {
+     }
+ 
+     private int getReplyQuorum() {
+-        if (getViewManager().getStaticConf().isBFT()) {
+-            return (int) Math.ceil((getViewManager().getCurrentViewN()
+-                    + getViewManager().getCurrentViewF()) / 2) + 1;
+-        } else {
+-            return (int) Math.ceil((getViewManager().getCurrentViewN()) / 2) + 1;
+-        }
++        // Evaluation patch: no crash faults, so f+1 matching replies
++        // suffice.
++        return getViewManager().getCurrentViewF() + 1;
+     }
+ }

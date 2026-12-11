@@ -1,0 +1,13 @@
+ed25519-donna, vendored unchanged for ffi/lbsig.c (the README.md and the
+headers here are upstream's).
+
+  source:  https://github.com/floodyberry/ed25519-donna
+  commit:  8757bd4cd209cb032853ece0ce413f122eef212c (2015-03-16)
+  files:   the library's own (ed25519.c and the headers it includes); the
+           upstream tests, fuzzers and regression vectors are left out
+  license: public domain -- each source file says so in its header ("Public
+           domain by Andrew M." / "by Adam Langley"); upstream has no LICENSE
+           file
+
+Built only through ffi/lbsig.c (lakefile.lean's lbsig.o: -I ffi/donna), in
+its 64-bit configuration, with OpenSSL's SHA-512 (donna's default hash).

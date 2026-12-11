@@ -1,0 +1,180 @@
+SETTING UP
+==========
+
+Everything here was run on Amazon Linux 2023 (x86-64), the OS of the paper's
+evaluation (Section 8), and the commands below assume it.  Another Linux
+works if it has the same pieces (see "Dependencies").
+
+
+Machine
+-------
+
+- Linux 6.1 or later (the server's networking uses io_uring features of 6.1),
+  x86-64 (the BFT-SMaRt comparison's Java build is x86-64 only).
+- 8 vCPUs and 30 GB of memory run `make verify` in about 15 minutes, with
+  Mathlib's prebuilt files; smaller machines have not been tried.
+- About 15 GB of free disk: Mathlib and the other Lean dependencies (~1.5
+  GB), the six packages' builds (~5.5 GB), and room for test, fuzz and
+  benchmark output.
+
+
+Quick start
+-----------
+
+    make deps          # system packages (sudo dnf) and elan; see below
+    . ~/.elan/env      # if elan was just installed: put lake on PATH
+    make setup         # once: Lean dependencies, Mathlib's cache, links,
+                       # the plotting virtualenv, BFT-SMaRt
+    make verify        # check every proof (README)
+    make test          # the implementation's tests
+    make tcb           # Figure 10's counts
+    make fuzz          # the fuzzers (FUZZ_TIME seconds each, default 60)
+
+`framework/tools/check-deps.sh` (which make setup runs first) reports, at
+any time, what this machine has of the
+dependencies, grouped by the targets that need them.
+
+
+Dependencies
+------------
+
+`make deps` installs these on Amazon Linux 2023 (`sudo dnf install`), and
+elan, Lean's toolchain manager, if missing (into ~/.elan):
+
+  For make verify, test, tcb:
+    elan               installs the Lean toolchain lean-toolchain names
+                       (Lean 4.35.0) on first use
+    git, curl          Lake's checkouts of Mathlib and its dependencies, and
+                       Mathlib's prebuilt files
+    gcc, make          the C files of the runtime (framework/ffi,
+                       async/ffi) are compiled by the system's cc (the paper
+                       used GCC 11.5)
+    glibc-devel, kernel-headers
+                       C headers, among them linux/io_uring.h
+    openssl, openssl-devel
+                       libcrypto (OpenSSL 3; the paper used 3.5.8), and the
+                       command line for one fuzzer
+    binutils           objdump, for the panic gate of make verify
+    python3            the build and test scripts (the system's 3.9 is fine)
+    tar, gzip, coreutils
+  For make fuzz:
+    gcc's ASan, UBSan and TSan runtimes (they come with gcc on Amazon Linux;
+    elsewhere, e.g. libasan, libubsan, libtsan).  With clang on PATH, the C
+    fuzzers are also built for libFuzzer.
+  For the remote benchmarks (make netbench, make netbench-compare) and data:
+    openssh-clients    to reach the hosts
+    perf               local profiles of a calibration run
+    zstd               packs the clients' raw logs
+    unzip, sha256sum, sha1sum
+                       BFT-SMaRt's setup (Java 7 and Ant arrive as tarballs)
+    python3-pip        for the plotting virtualenv (matplotlib 3.9.2)
+
+`make setup` needs network access: GitHub (Lean, Mathlib, BFT-SMaRt),
+Mathlib's cache server, PyPI, cdn.azul.com and archive.apache.org.
+
+
+What make setup does
+--------------------
+
+In order, each step skipped when already done:
+
+1. framework/tools/check-deps.sh; stops if something verify, test or tcb needs is missing.
+2. pbft: `lake exe cache get` checks out Mathlib and the other dependencies
+   in lake-manifest.json under pbft/.lake/packages and downloads Mathlib's
+   prebuilt .olean files (building Mathlib instead takes hours).
+3. framework, async, pbcast, abc, hotstuff: .lake/packages linked to pbft's
+   checkouts, so that Mathlib is fetched and built once.
+4. .venv: a Python virtualenv with matplotlib 3.9.2, which the benchmarks'
+   reports and paperdata/render.py draw with.
+5. BFT-SMaRt for make netbench-compare (pbft/bench/bftsmart/setup.sh, into
+   pbft/bench/bftsmart/work/): the 2014 release (commit 7c7cb7b0), the
+   evaluation's patch (zero crash faults: a client accepts f+1 matching
+   replies), Azul Zulu 7u51 and Ant 1.9.2 (checksummed), built, and the jar
+   checked for the patch.  SETUP_BFTSMART=0 skips it.
+
+
+Targets
+-------
+
+Local (on this machine):
+    make verify          every package's proofs; KEEP_GOING=1 runs past a
+                         failure
+    make test            the tests, among them local clusters of the
+                         compiled servers
+    make tcb             the counts of Figure 10 (each package's tcb/)
+    make fuzz            every fuzzer, about 40 x FUZZ_TIME seconds in all
+                         plus the builds; FUZZ_SEED repeats a run
+    make data CODEBASE_ONLY=1
+                         Figure 10's tables (data/codebase.csv,
+                         runtime.csv) from the TCB runs
+  In pbft/ only (make -C pbft ...):
+    localbench, profile  a benchmark sweep and its profiles with every node
+                         on this machine (not the paper's numbers)
+
+Remote (on EC2 hosts, below):
+    make netbench        Figure 11: the payment application's load sweep,
+                         7 client counts x 5 trials x 120 s of
+                         measurement, plus each run's setup and warm-up
+                         (hours)
+    make netbench-compare
+                         Figures 12 and 13: ours against BFT-SMaRt, 7 client
+                         counts x 5 trials x 4 configurations x 180 s of
+                         measurement, plus each run's setup (many hours)
+    make data            all of the paper's data (data/ and data.tar.gz),
+                         once both sweeps' results are current
+  In pbft/ only (make -C pbft ...):
+    netbench-shutdown    powering the hosts off
+    netplot, netbench-nodes
+                         older benchmark plots; the every-node-a-client
+                         benchmark
+    netbench-calibrate, netbench-compare-calibrate
+                         the profile-guided calibration runs alone
+    netbench-capacity    ours beyond 1600 clients, until a replica
+                         saturates or throughput stops gaining
+    netbench-profile     perf and per-thread CPU of the five settings
+    netbench-report, netbench-data
+                         the sweep's report or data again from its results
+    CALIBRATE_DRYRUN=1   print what a remote target would run
+    BC_PLOT_ONLY=1       netbench-compare's report again from its results
+    BC_LOCAL=1           an older comparison with every node on this
+                         machine; it reads BFT-SMaRt results from a
+                         bft-smart-repl/ directory beside this repository,
+                         which is not part of it
+
+
+Remote hosts
+------------
+
+The paper's evaluation used 16 EC2 instances in one region and availability
+zone, on Amazon Linux 2023:
+  - 4 replicas: m8i.xlarge
+  - 12 client hosts: m8i.2xlarge
+One security group for all of them, allowing all TCP between its members
+(our servers listen from port 16000 up in make netbench-compare and from
+19000 up otherwise, BFT-SMaRt from 11000 up, iperf3 on 5201) and SSH from the machine that runs make.
+
+The hosts need python3, and `sudo -n dnf` for the user that logs in (perf
+and iperf3 are installed on them when missing).  Everything else (the
+server, its libraries, Java 7 and BFT-SMaRt) is copied to them by the
+targets.
+
+SSH: by default as ec2-user with the key ~/.ssh/consensus-key.pem;
+NB_SSH_USER=... and NB_SSH_KEY=... (make variables or environment) change
+both for every tool.
+
+Address books, at the top level (beside this file):
+  addrbook0.json   the replicas' hosts (4)
+  addrbook.json    the client hosts (12)
+When addrbook0.json is present, the targets merge it in front of
+addrbook.json (replicas first); without it, the first 4 entries of
+addrbook.json are the replicas.  Each is a JSON list with one object per
+host:
+  [
+    {"private_ip": "<address on the hosts' network>",
+     "public_ip": "<address SSH reaches>",
+     "instance_id": "<EC2 instance id>"},
+    ...
+  ]
+The nodes talk to each other at private_ip; SSH goes to public_ip (to
+private_ip when there is none).  instance_id is optional and only labels
+the host in reports.  Both files are gitignored.

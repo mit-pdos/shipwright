@@ -1,0 +1,59 @@
+   ______________________________________________________________
+  |               /\                                             |
+  \               \/ S H I P w R I G H T =>                     _/
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|/\|
+                                                       |    |\/|
+                          ( )   ( )                    |    |/\|
+      \|/.-~~-.           |=|   |=|                    |    |\/|
+     --o(      )~ .   F|  | |   | |         .-.        |    |/\|
+     (______.___)__)   |  | |   | |      .-(   )-.     |    |\/|
+                       |  | |   | |      (_(_____)     |    |/\|
+                      _|__|_|___|_|____                |    |\/|
+                      |  .--.   .--.  |                |    |/\|
+               _______|_______________|_______         |    |\/|
+_|___|_|___|   |  o   o   o   o   o   o   o  |       .---.  |/\|
+============___|_____________________________|___    | X |  |\/|
+    ||  ||  \_____                         _____/    '---'  |/\|
+^^^~||~~||~~~~\                               /~~~~~~~~~~~~~|\/|
+^^^^~~  ~ ~    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~       ~ ~  ~~|/\|
+^^^^^~~  ~    ~~   ~    ~ ~       ~~   ~ ~~  ~     ~    ~   |\/|
+^^^^^~~  ~~~  ~~~    ~     ~ ~      ~  ~~~    ~  ~ ~  ~~   ~|/\|
+^^^^^^~~  ~~~    ~     ~        ~  ~~~    ~~  ~~  ~ ~     ~~|\/|
+
+Proving liveness of distributed systems with Byzantine participants
+
+Derek Leung, Nickolai Zeldovich, Frans Kaashoek
+
+MIT CSAIL
+
+===
+
+This repo contains code which might be useful when reading our
+pre-print.
+
+A few features and updates to the framework are currently planned.
+
+See our performance evaluation section (Section 8) for dependencies.
+SETUP contains additional information.
+
+The following Makefile targets may be useful.
+
+make verify
+    Formally verify the project: Shipwright (+ the async package),
+    PBFT (+ with HotStuff), and the various asynchronous protocols.
+
+make test
+    Run basic tests for the implementation.
+
+make tcb
+    Count the lines of code that make up various parts of the codebase
+    (corresponding to Figure 10).
+
+make netbench
+make netbench-compare
+    Given an addrbook.json file with remote hosts, run remote
+    benchmarks (corresponding to Section 8).
+
+make fuzz
+    Randomly test the code for bugs outside of verification
+    (corresponding to Section 7.2).

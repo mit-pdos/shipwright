@@ -1,0 +1,20 @@
+blst (BLS12-381 signatures, Supranational), vendored unchanged for
+ffi/tsig.c, the threshold signatures of Server/Crypto.lean (the README.md,
+LICENSE and headers here are upstream's).
+
+  source:  https://github.com/supranational/blst
+  commit:  44874a38e753c1e82fc556fbd64aee38d3db588e (2026-10-22)
+  files:   src/ (the library's C sources and headers, which src/server.c
+           includes into one compilation unit; not src/asm/, the perl that
+           generates build/elf/*), build/assembly.S with build/elf/ (the
+           x86_64 and armv8 ELF assembly it includes; the coff/, mach-o/,
+           win64/ and cheri/ flavours are left out), bindings/blst.h and
+           bindings/blst_aux.h (the C API); the language bindings, the test
+           vectors and the build scripts (build.sh, build.bat, build.zig) are
+           left out -- lakefile.lean compiles the two units as build.sh does
+  license: Apache-2.0 (LICENSE)
+
+Built only through lakefile.lean (blst_server.o from src/server.c,
+blst_assembly.o from build/assembly.S, with -D__BLST_PORTABLE__: the ADX and
+the non-ADX x86_64 code are both built and picked at run time by cpuid, as
+build.sh's -D__BLST_PORTABLE__ does, so the binaries run on either).

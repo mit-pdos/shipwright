@@ -1,0 +1,8 @@
+TCB_C_FRAMEWORK := --c Framework=../framework/ffi/net.c,../framework/ffi/poolring.c,../framework/ffi/crypto.c,../framework/ffi/lbsig.c,../framework/ffi/lbsig.h,../framework/ffi/lbsig_lean.c,../framework/ffi/prof.c
+TCB_C_ASYNC := --c Async=../async/ffi/tsig.c,../async/ffi/tsig.h,../async/ffi/tsig_lean.c
+TCB_VENDORED := ../framework/tools/tcb-vendored.sh
+
+TCB_SETUP_FRAMEWORK := Framework.Server.FlagTable
+
+TCB_BENCH_FRAMEWORK := Framework.Server.Workload,Server.Node.Load.offer,Server.zeroBytes,Server.Node.Unsafe2014,Server.Node.unsafe2014Setup,Server.Node.LazyMac,Server.Node.RsaRing,Server.Node.SelfPre,Server.Node.SelfPreQ,Server.Node.Seal,Server.Node.Precheck,Server.Node.IngressPre,Server.Node.digestInput,Server.Node.digestTask,Server.Node.part,Server.Node.joinParts,Server.Node.sealedRes,Server.Node.linkStamp,Server.Node.linkStampSize,Server.Node.ownVecMin,Server.Node.requestOf?,Server.Crypto.rsaPriv,Server.Crypto.rsaPub,Server.Crypto.rsaSignSha1,Server.Crypto.rsaValid,Server.Crypto.rsaVerifySha1,Server.Crypto.hmac,Server.Crypto.md5,Server.Crypto.dhSharedDec,Server.Procs.Ring.rsaVerify,Server.Flags.unsafeMacs,Server.Flags.unsafeAcceptMacs,Server.Flags.unsafeDigestMacs,Server.Flags.unsafeRsaRequests,Server.Flags.rsaDir,Server.Flags.rsaRing,Server.Flags.lazyMacs,Server.Flags.ownvec,Server.Flags.selfPrecheck,Server.Driver.firstWhere
+TCB_PERIPHERAL_FRAMEWORK := Framework.Server.Prof,Server.Profile,Server.Flags.profile,Server.Flags.chatty,Server.Net.inboundLogged,Server.Net.inboundLogs,Server.Net.Sender.report,Server.Procs.Ring.statsOn,Server.Node.showNs,Server.Node.LazyMac.report,Server.Node.RsaRing.report

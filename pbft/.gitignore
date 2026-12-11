@@ -1,0 +1,7 @@
+.lake/
+verify/
+test/
+__pycache__/
+.scratch/
+tcb/
+fuzz-out/
